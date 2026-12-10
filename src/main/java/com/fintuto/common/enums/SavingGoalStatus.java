@@ -5,21 +5,16 @@ import com.fasterxml.jackson.annotation.JsonValue;
 
 /**
  * Estado de una meta de ahorro del usuario.
+ * Serializa/deserializa por {@code name()} de forma case-insensitive.
  */
 public enum SavingGoalStatus {
-    EN_CURSO("En curso"),
-    CUMPLIDA("Cumplida"),
-    CANCELADA("Cancelada");
-
-    private final String value;
-
-    SavingGoalStatus(String value) {
-        this.value = value;
-    }
+    EN_CURSO,
+    CUMPLIDA,
+    CANCELADA;
 
     @JsonValue
     public String getValue() {
-        return value;
+        return name();
     }
 
     @JsonCreator
@@ -27,8 +22,9 @@ public enum SavingGoalStatus {
         if (value == null) {
             return null;
         }
+        String normalized = value.trim();
         for (SavingGoalStatus status : values()) {
-            if (status.value.equalsIgnoreCase(value) || status.name().equalsIgnoreCase(value)) {
+            if (status.name().equalsIgnoreCase(normalized)) {
                 return status;
             }
         }

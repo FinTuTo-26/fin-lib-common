@@ -5,21 +5,16 @@ import com.fasterxml.jackson.annotation.JsonValue;
 
 /**
  * Estado de la suscripcion del usuario.
+ * Serializa/deserializa por {@code name()} de forma case-insensitive.
  */
 public enum SubscriptionStatus {
-    ACTIVA("Activa"),
-    VENCIDA("Vencida"),
-    CANCELADA("Cancelada");
-
-    private final String value;
-
-    SubscriptionStatus(String value) {
-        this.value = value;
-    }
+    ACTIVA,
+    VENCIDA,
+    CANCELADA;
 
     @JsonValue
     public String getValue() {
-        return value;
+        return name();
     }
 
     @JsonCreator
@@ -27,8 +22,9 @@ public enum SubscriptionStatus {
         if (value == null) {
             return null;
         }
+        String normalized = value.trim();
         for (SubscriptionStatus status : values()) {
-            if (status.value.equalsIgnoreCase(value) || status.name().equalsIgnoreCase(value)) {
+            if (status.name().equalsIgnoreCase(normalized)) {
                 return status;
             }
         }

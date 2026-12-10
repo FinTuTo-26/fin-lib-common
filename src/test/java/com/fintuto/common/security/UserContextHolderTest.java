@@ -20,18 +20,18 @@ class UserContextHolderTest {
 
     @Test
     void setYGetExponenContextoEnMismoHilo() {
-        UserContext context = new UserContext(10L, "u@fintuto.com", UserRole.ESTUDIANTE, SubscriptionPlan.FREE);
+        UserContext context = new UserContext(10, "u@fintuto.com", UserRole.ESTUDIANTE, SubscriptionPlan.FREE);
 
         UserContextHolder.set(context);
 
         assertThat(UserContextHolder.get()).isSameAs(context);
         assertThat(UserContextHolder.getRequired()).isSameAs(context);
-        assertThat(UserContextHolder.getRequired().getIdUsuario()).isEqualTo(10L);
+        assertThat(UserContextHolder.getRequired().idUsuario()).isEqualTo(10);
     }
 
     @Test
     void clearLimpiaContexto() {
-        UserContextHolder.set(new UserContext(1L, "a@b.com", UserRole.ADMINISTRADOR, SubscriptionPlan.PREMIUM));
+        UserContextHolder.set(new UserContext(1, "a@b.com", UserRole.ADMINISTRADOR, SubscriptionPlan.PREMIUM));
 
         UserContextHolder.clear();
 
@@ -46,7 +46,7 @@ class UserContextHolderTest {
 
     @Test
     void contextoNoSeFiltraEntreHilos() throws Exception {
-        UserContextHolder.set(new UserContext(99L, "main@fintuto.com", UserRole.SOPORTE, SubscriptionPlan.FREE));
+        UserContextHolder.set(new UserContext(99, "main@fintuto.com", UserRole.SOPORTE, SubscriptionPlan.FREE));
         AtomicReference<UserContext> seenInOtherThread = new AtomicReference<>();
 
         Thread other = new Thread(() -> seenInOtherThread.set(UserContextHolder.get()));
@@ -55,6 +55,6 @@ class UserContextHolderTest {
 
         assertThat(seenInOtherThread.get()).isNull();
         assertThat(UserContextHolder.get()).isNotNull();
-        assertThat(UserContextHolder.get().getIdUsuario()).isEqualTo(99L);
+        assertThat(UserContextHolder.get().idUsuario()).isEqualTo(99);
     }
 }

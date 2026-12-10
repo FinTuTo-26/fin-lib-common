@@ -1,6 +1,6 @@
 package com.fintuto.common.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.fintuto.common.enums.SubscriptionPlan;
 import com.fintuto.common.enums.UserRole;
 import jakarta.servlet.FilterChain;
@@ -18,7 +18,7 @@ class JwtAuthenticationFilterTest {
 
     private static final String SECRET = "0123456789ABCDEF0123456789ABCDEF";
     private final JwtTokenProvider provider = new JwtTokenProvider(SECRET, 60);
-    private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
+    private final ObjectMapper objectMapper = new ObjectMapper();
     private final JwtAuthenticationFilter filter = new JwtAuthenticationFilter(provider, objectMapper);
 
     @AfterEach
@@ -61,17 +61,6 @@ class JwtAuthenticationFilterTest {
     }
 
     @Test
-    void landingPublicaEsPublica() throws Exception {
-        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/public/landing");
-        MockHttpServletResponse response = new MockHttpServletResponse();
-        FilterChain chain = mock(FilterChain.class);
-
-        filter.doFilter(request, response, chain);
-
-        verify(chain).doFilter(request, response);
-    }
-
-    @Test
     void rutaProtegidaSinHeaderResponde401Generico() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/core/lessons");
         MockHttpServletResponse response = new MockHttpServletResponse();
@@ -103,7 +92,7 @@ class JwtAuthenticationFilterTest {
 
     @Test
     void tokenValidoPueblaContextoYSeLimpiaAlFinal() throws Exception {
-        String token = provider.generateToken(15L, "user@fintuto.com", UserRole.ESTUDIANTE, SubscriptionPlan.PREMIUM);
+        String token = provider.generateToken(15, "user@fintuto.com", UserRole.ESTUDIANTE, SubscriptionPlan.PREMIUM);
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/core/lessons");
         request.addHeader("Authorization", "Bearer " + token);
         MockHttpServletResponse response = new MockHttpServletResponse();
@@ -111,9 +100,9 @@ class JwtAuthenticationFilterTest {
         FilterChain chain = (req, res) -> {
             UserContext ctx = UserContextHolder.get();
             assertThat(ctx).isNotNull();
-            assertThat(ctx.getIdUsuario()).isEqualTo(15L);
-            assertThat(ctx.getCorreo()).isEqualTo("user@fintuto.com");
-            assertThat(ctx.getRol()).isEqualTo(UserRole.ESTUDIANTE);
+            assertThat(ctx.idUsuario()).isEqualTo(15);
+            assertThat(ctx.correo()).isEqualTo("user@fintuto.com");
+            assertThat(ctx.rol()).isEqualTo(UserRole.ESTUDIANTE);
         };
 
         filter.doFilter(request, response, chain);
@@ -124,7 +113,7 @@ class JwtAuthenticationFilterTest {
 
     @Test
     void contextoSeLimpiaAunqueElChainFalle() throws Exception {
-        String token = provider.generateToken(15L, "user@fintuto.com", UserRole.ESTUDIANTE, SubscriptionPlan.PREMIUM);
+        String token = provider.generateToken(15, "user@fintuto.com", UserRole.ESTUDIANTE, SubscriptionPlan.PREMIUM);
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/core/lessons");
         request.addHeader("Authorization", "Bearer " + token);
         MockHttpServletResponse response = new MockHttpServletResponse();

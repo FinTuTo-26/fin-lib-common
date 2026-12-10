@@ -28,8 +28,8 @@ import java.util.Date;
  * - fintuto.security.jwt.expiration-minutes (env: JWT_EXPIRATION_MINUTES, default 60)</p>
  *
  * <p>Contrato de IDs (LC-06): todo claim que represente un identificador (p. ej. {@code idUsuario})
- * debe ser numerico/compatible con {@code Long}. Esta clase convierte el id a {@code Long} y rechaza
- * el token si el valor no es parseable.</p>
+ * debe ser numerico y compatible con {@link Integer}. Esta clase convierte el id a {@code Integer} y
+ * rechaza el token si el valor no es parseable.</p>
  *
  * <p>DECISION PENDIENTE D07 (revocacion de tokens):
  * Actualmente se confia UNICAMENTE en la expiracion del token (claim {@code exp}) y en la validez
@@ -63,7 +63,7 @@ public class JwtTokenProvider {
      * NOTA: la emision real de JWT pertenece a auth-service; no usar este metodo como
      * implementacion de login en otros microservicios.
      */
-    public String generateToken(Long idUsuario, String correo, UserRole rol, SubscriptionPlan plan) {
+    public String generateToken(Integer idUsuario, String correo, UserRole rol, SubscriptionPlan plan) {
         if (idUsuario == null || correo == null || rol == null || plan == null) {
             throw new IllegalArgumentException("Los claims obligatorios del JWT no pueden ser nulos");
         }
@@ -86,7 +86,7 @@ public class JwtTokenProvider {
      */
     public UserContext parseToken(String token) {
         Claims claims = parseClaims(token);
-        Long idUsuario = extractUserId(claims);
+        Integer idUsuario = extractUserId(claims);
         String correo = claims.getSubject();
         UserRole rol = extractEnum(claims, JwtConstants.CLAIM_ROLE, UserRole.class);
         if (correo == null || correo.isBlank()) {
@@ -131,17 +131,17 @@ public class JwtTokenProvider {
         }
     }
 
-    private Long extractUserId(Claims claims) {
+    private Integer extractUserId(Claims claims) {
         Object value = claims.get(JwtConstants.CLAIM_USER_ID);
         if (value == null) {
             throw new UnauthorizedException();
         }
         if (value instanceof Number n) {
-            return n.longValue();
+            return n.intValue();
         }
         if (value instanceof String s && !s.isBlank()) {
             try {
-                return Long.parseLong(s.trim());
+                return Integer.parseInt(s.trim());
             } catch (NumberFormatException ignored) {
                 throw new UnauthorizedException();
             }

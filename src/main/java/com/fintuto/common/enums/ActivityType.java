@@ -5,20 +5,15 @@ import com.fasterxml.jackson.annotation.JsonValue;
 
 /**
  * Tipo de actividad interactiva.
+ * Serializa/deserializa por {@code name()} de forma case-insensitive.
  */
 public enum ActivityType {
-    QUIZ("Quiz"),
-    SIMULACION("Simulación");
-
-    private final String value;
-
-    ActivityType(String value) {
-        this.value = value;
-    }
+    QUIZ,
+    SIMULACION;
 
     @JsonValue
     public String getValue() {
-        return value;
+        return name();
     }
 
     @JsonCreator
@@ -26,8 +21,9 @@ public enum ActivityType {
         if (value == null) {
             return null;
         }
+        String normalized = value.trim();
         for (ActivityType type : values()) {
-            if (type.value.equalsIgnoreCase(value) || type.name().equalsIgnoreCase(value)) {
+            if (type.name().equalsIgnoreCase(normalized)) {
                 return type;
             }
         }

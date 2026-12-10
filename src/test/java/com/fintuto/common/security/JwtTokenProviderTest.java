@@ -24,14 +24,14 @@ class JwtTokenProviderTest {
     void generaTokenYExtraeContextoConClaimsObligatorios() {
         JwtTokenProvider provider = new JwtTokenProvider(SECRET, 60);
 
-        String token = provider.generateToken(42L, "user@fintuto.com", UserRole.ESTUDIANTE, SubscriptionPlan.FREE);
+        String token = provider.generateToken(42, "user@fintuto.com", UserRole.ESTUDIANTE, SubscriptionPlan.FREE);
         UserContext context = provider.parseToken(token);
 
-        assertThat(context.getIdUsuario()).isEqualTo(42L);
-        assertThat(context.getIdUsuario()).isInstanceOf(Long.class);
-        assertThat(context.getCorreo()).isEqualTo("user@fintuto.com");
-        assertThat(context.getRol()).isEqualTo(UserRole.ESTUDIANTE);
-        assertThat(context.getPlan()).isEqualTo(SubscriptionPlan.FREE);
+        assertThat(context.idUsuario()).isEqualTo(42);
+        assertThat(context.idUsuario()).isInstanceOf(Integer.class);
+        assertThat(context.correo()).isEqualTo("user@fintuto.com");
+        assertThat(context.rol()).isEqualTo(UserRole.ESTUDIANTE);
+        assertThat(context.plan()).isEqualTo(SubscriptionPlan.FREE);
         assertThat(provider.isValid(token)).isTrue();
     }
 
@@ -49,9 +49,9 @@ class JwtTokenProviderTest {
 
         UserContext context = new JwtTokenProvider(SECRET, 60).parseToken(token);
 
-        assertThat(context.getIdUsuario()).isEqualTo(7L);
-        assertThat(context.getRol()).isEqualTo(UserRole.ESTUDIANTE);
-        assertThat(context.getPlan()).isNull();
+        assertThat(context.idUsuario()).isEqualTo(7);
+        assertThat(context.rol()).isEqualTo(UserRole.ESTUDIANTE);
+        assertThat(context.plan()).isNull();
     }
 
     @Test
@@ -85,7 +85,7 @@ class JwtTokenProviderTest {
     @Test
     void tokenConFirmaAlteradaEsRechazado() {
         JwtTokenProvider provider = new JwtTokenProvider(SECRET, 60);
-        String token = provider.generateToken(7L, "a@b.com", UserRole.SOPORTE, SubscriptionPlan.FREE);
+        String token = provider.generateToken(7, "a@b.com", UserRole.SOPORTE, SubscriptionPlan.FREE);
         String altered = token.substring(0, token.length() - 2) + "xx";
 
         assertThat(provider.isValid(altered)).isFalse();
@@ -98,7 +98,7 @@ class JwtTokenProviderTest {
         JwtTokenProvider provider = new JwtTokenProvider(SECRET, 60);
         JwtTokenProvider other = new JwtTokenProvider(OTHER_SECRET, 60);
 
-        String otherToken = other.generateToken(9L, "x@y.com", UserRole.PROFESOR, SubscriptionPlan.PREMIUM);
+        String otherToken = other.generateToken(9, "x@y.com", UserRole.PROFESOR, SubscriptionPlan.PREMIUM);
 
         assertThat(provider.isValid(otherToken)).isFalse();
     }

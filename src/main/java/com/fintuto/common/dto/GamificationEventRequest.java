@@ -8,16 +8,17 @@ import lombok.NoArgsConstructor;
 import java.time.Instant;
 
 /**
- * Evento interno REST hacia gamification-service cuando se completa una accion.
- * NOTA DE ALCANCE: DTO de gamificacion (dominio de otro microservicio). Se conserva por compatibilidad;
- * no mover/borrar sin confirmacion. El id se mantiene como Long por regla de la libreria.
+ * Contrato REST interno enviado desde core-learning-service o simulator-service
+ * hacia gamification-service cuando se completa una accion.
+ *
+ * <p>Regla transversal: {@code idUsuario} es un entero ({@link Integer}).</p>
  */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class GamificationEventRequest {
 
-    private Long idUsuario;
+    private Integer idUsuario;
     private ActionType actionType;
     private String referenceId;
     private Integer xpAmount;

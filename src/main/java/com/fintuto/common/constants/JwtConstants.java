@@ -10,7 +10,7 @@ package com.fintuto.common.constants;
  *
  * <p>Claims obligatorios esperados en el payload:</p>
  * <ul>
- *   <li>{@link #CLAIM_USER_ID} (numerico, compatible con {@code Long}) - identificador del usuario autenticado.</li>
+ *   <li>{@link #CLAIM_USER_ID} (numerico, compatible con {@code Integer}) - identificador del usuario autenticado.</li>
  *   <li>{@link #CLAIM_ROLE} (String) - rol del usuario; debe corresponder a {@code UserRole.name()}.</li>
  *   <li>{@code sub} (String, claim estandar JWT) - correo electronico del usuario.</li>
  *   <li>{@code exp}/{@code iat} (claims estandar JWT) - expiracion y emision.</li>
@@ -21,11 +21,11 @@ package com.fintuto.common.constants;
  *   <li>{@link #CLAIM_PLAN} (String) - plan de suscripcion; corresponde a {@code SubscriptionPlan.name()}.</li>
  * </ul>
  *
- * <p>Regla de IDs: todo claim que represente un identificador debe ser numerico y parseable a {@code Long}.</p>
+ * <p>Regla de IDs: todo claim que represente un identificador debe ser numerico y parseable a {@code Integer}.</p>
  */
 public final class JwtConstants {
 
-    /** Claim JWT con el identificador del usuario (numerico/Long). */
+    /** Claim JWT con el identificador del usuario (numerico/Integer). */
     public static final String CLAIM_USER_ID = "idUsuario";
     /** Claim JWT con el rol del usuario (String, valor de {@code UserRole.name()}). */
     public static final String CLAIM_ROLE = "rol";

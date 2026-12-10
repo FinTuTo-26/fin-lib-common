@@ -1,6 +1,5 @@
 package com.fintuto.common.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fintuto.common.constants.HeaderConstants;
 import com.fintuto.common.dto.ErrorResponse;
 import com.fintuto.common.exception.UnauthorizedException;
@@ -12,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.util.AntPathMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -21,7 +21,7 @@ import java.util.List;
  * Filtro de autenticacion JWT stateless (LC-02, RNF06, HU-MVP-02).
  *
  * <p>Regla: exige JWT valido en toda peticion, excepto endpoints publicos explicitos
- * (login, registro, recuperacion de contrasena, landing page, health, documentacion OpenAPI).
+ * (login, registro, recuperacion de contrasena, health y documentacion OpenAPI).
  * Criterio transversal MVP: "Los flujos requieren autenticacion salvo registro e inicio de sesion."</p>
  *
  * <p>Seguridad (CU03 3.A): ante cualquier falla de autenticacion responde 401 con mensaje generico,
@@ -34,11 +34,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             "/actuator/health",
             "/v3/api-docs/**",
             "/swagger-ui/**",
-            "/swagger-ui.html",
             "/api/v1/auth/login",
             "/api/v1/auth/register",
-            "/api/v1/auth/recover-password",
-            "/api/v1/public/**"
+            "/api/v1/auth/recover-password"
     );
 
     private final JwtTokenProvider jwtTokenProvider;
@@ -48,7 +46,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final AntPathMatcher pathMatcher = new AntPathMatcher();
 
     public JwtAuthenticationFilter(JwtTokenProvider jwtTokenProvider, ObjectMapper objectMapper) {
-        this(jwtTokenProvider, objectMapper.copy().findAndRegisterModules(), DEFAULT_PUBLIC_PATHS);
+        this(jwtTokenProvider, objectMapper, DEFAULT_PUBLIC_PATHS);
     }
 
     @Override

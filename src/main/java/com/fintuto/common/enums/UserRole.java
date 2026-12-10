@@ -5,22 +5,17 @@ import com.fasterxml.jackson.annotation.JsonValue;
 
 /**
  * Roles de usuario en la plataforma FinTuTo.
+ * Serializa/deserializa por {@code name()} de forma case-insensitive.
  */
 public enum UserRole {
-    ESTUDIANTE("estudiante"),
-    PROFESOR("profesor"),
-    SOPORTE("soporte"),
-    ADMINISTRADOR("administrador");
-
-    private final String value;
-
-    UserRole(String value) {
-        this.value = value;
-    }
+    ESTUDIANTE,
+    PROFESOR,
+    SOPORTE,
+    ADMINISTRADOR;
 
     @JsonValue
     public String getValue() {
-        return value;
+        return name();
     }
 
     @JsonCreator
@@ -28,8 +23,9 @@ public enum UserRole {
         if (value == null) {
             return null;
         }
+        String normalized = value.trim();
         for (UserRole role : values()) {
-            if (role.value.equalsIgnoreCase(value) || role.name().equalsIgnoreCase(value)) {
+            if (role.name().equalsIgnoreCase(normalized)) {
                 return role;
             }
         }

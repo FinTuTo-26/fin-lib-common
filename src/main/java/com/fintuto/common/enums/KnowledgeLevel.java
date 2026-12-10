@@ -5,21 +5,16 @@ import com.fasterxml.jackson.annotation.JsonValue;
 
 /**
  * Nivel de conocimiento financiero del usuario.
+ * Serializa/deserializa por {@code name()} de forma case-insensitive.
  */
 public enum KnowledgeLevel {
-    BASICO("Básico"),
-    MEDIO("Medio"),
-    AVANZADO("Avanzado");
-
-    private final String value;
-
-    KnowledgeLevel(String value) {
-        this.value = value;
-    }
+    BASICO,
+    MEDIO,
+    AVANZADO;
 
     @JsonValue
     public String getValue() {
-        return value;
+        return name();
     }
 
     @JsonCreator
@@ -27,8 +22,9 @@ public enum KnowledgeLevel {
         if (value == null) {
             return null;
         }
+        String normalized = value.trim();
         for (KnowledgeLevel level : values()) {
-            if (level.value.equalsIgnoreCase(value) || level.name().equalsIgnoreCase(value)) {
+            if (level.name().equalsIgnoreCase(normalized)) {
                 return level;
             }
         }

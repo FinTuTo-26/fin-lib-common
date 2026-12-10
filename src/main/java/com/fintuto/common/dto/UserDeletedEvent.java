@@ -7,14 +7,16 @@ import lombok.NoArgsConstructor;
 import java.time.Instant;
 
 /**
- * Evento emitido por auth-service al eliminar una cuenta (Ley 1581 de 2012 - Habeas Data).
- * NOTA DE ALCANCE: DTO de evento de cuenta (dominio auth). Se conserva por compatibilidad; no
- * mover/borrar sin confirmacion. El id se mantiene como Long por regla de la libreria.
+ * Contrato REST interno enviado desde auth-service hacia los demas microservicios
+ * cuando un usuario solicita la eliminacion de sus datos (Ley 1581 de 2012 - Habeas Data).
+ *
+ * <p>Regla transversal: {@code idUsuario} es un entero ({@link Integer}).</p>
  */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class UserDeletedEvent {
-    private Long idUsuario;
+
+    private Integer idUsuario;
     private Instant deletedAt;
 }

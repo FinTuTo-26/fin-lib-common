@@ -30,7 +30,7 @@ public class RbacInterceptor implements HandlerInterceptor {
         }
         UserContext context = UserContextHolder.getRequired();
         Set<UserRole> allowed = new HashSet<>(Arrays.asList(required.value()));
-        if (!allowed.contains(context.getRol())) {
+        if (!allowed.contains(context.rol())) {
             throw new ForbiddenException("No tienes permisos para realizar esta accion.");
         }
         return true;

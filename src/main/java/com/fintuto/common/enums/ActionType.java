@@ -5,24 +5,19 @@ import com.fasterxml.jackson.annotation.JsonValue;
 
 /**
  * Tipo de accion de gamificacion registrada en FinTuTo.
+ * Serializa/deserializa por {@code name()} de forma case-insensitive.
  */
 public enum ActionType {
-    LECCION_COMPLETADA("LECCION_COMPLETADA"),
-    QUIZ_APROBADO("QUIZ_APROBADO"),
-    SIMULACION_REALIZADA("SIMULACION_REALIZADA"),
-    RETO_DIARIO("RETO_DIARIO"),
-    RETO_SEMANAL("RETO_SEMANAL"),
-    RACHA_MANTENIDA("RACHA_MANTENIDA");
-
-    private final String value;
-
-    ActionType(String value) {
-        this.value = value;
-    }
+    LECCION_COMPLETADA,
+    QUIZ_APROBADO,
+    SIMULACION_REALIZADA,
+    RETO_DIARIO,
+    RETO_SEMANAL,
+    RACHA_MANTENIDA;
 
     @JsonValue
     public String getValue() {
-        return value;
+        return name();
     }
 
     @JsonCreator
@@ -30,8 +25,9 @@ public enum ActionType {
         if (value == null) {
             return null;
         }
+        String normalized = value.trim();
         for (ActionType type : values()) {
-            if (type.value.equalsIgnoreCase(value) || type.name().equalsIgnoreCase(value)) {
+            if (type.name().equalsIgnoreCase(normalized)) {
                 return type;
             }
         }

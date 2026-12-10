@@ -1,6 +1,5 @@
-﻿package com.fintuto.common.config;
+package com.fintuto.common.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fintuto.common.exception.GlobalExceptionHandler;
 import com.fintuto.common.security.JwtAuthenticationFilter;
 import com.fintuto.common.security.JwtTokenProvider;
@@ -11,6 +10,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Auto-configuracion base reutilizable por microservicios FinTuTo (LC-05).

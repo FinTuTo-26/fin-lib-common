@@ -5,20 +5,19 @@ import com.fasterxml.jackson.annotation.JsonValue;
 
 /**
  * Tipo de reto de gamificacion.
+ * Serializa/deserializa por {@code name()} de forma case-insensitive.
  */
 public enum ChallengeType {
-    RETO_DIARIO("RETO_DIARIO"),
-    RETO_SEMANAL("RETO_SEMANAL");
-
-    private final String value;
-
-    ChallengeType(String value) {
-        this.value = value;
-    }
+    LECCION_COMPLETADA,
+    QUIZ_APROBADO,
+    SIMULACION_REALIZADA,
+    RETO_DIARIO,
+    RETO_SEMANAL,
+    RACHA_MANTENIDA;
 
     @JsonValue
     public String getValue() {
-        return value;
+        return name();
     }
 
     @JsonCreator
@@ -26,8 +25,9 @@ public enum ChallengeType {
         if (value == null) {
             return null;
         }
+        String normalized = value.trim();
         for (ChallengeType type : values()) {
-            if (type.value.equalsIgnoreCase(value) || type.name().equalsIgnoreCase(value)) {
+            if (type.name().equalsIgnoreCase(normalized)) {
                 return type;
             }
         }

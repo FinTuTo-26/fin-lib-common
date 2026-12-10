@@ -5,20 +5,15 @@ import com.fasterxml.jackson.annotation.JsonValue;
 
 /**
  * Plan de suscripcion disponible en FinTuTo.
+ * Serializa/deserializa por {@code name()} de forma case-insensitive.
  */
 public enum SubscriptionPlan {
-    FREE("Free"),
-    PREMIUM("Premium");
-
-    private final String value;
-
-    SubscriptionPlan(String value) {
-        this.value = value;
-    }
+    FREE,
+    PREMIUM;
 
     @JsonValue
     public String getValue() {
-        return value;
+        return name();
     }
 
     @JsonCreator
@@ -26,8 +21,9 @@ public enum SubscriptionPlan {
         if (value == null) {
             return null;
         }
+        String normalized = value.trim();
         for (SubscriptionPlan plan : values()) {
-            if (plan.value.equalsIgnoreCase(value) || plan.name().equalsIgnoreCase(value)) {
+            if (plan.name().equalsIgnoreCase(normalized)) {
                 return plan;
             }
         }

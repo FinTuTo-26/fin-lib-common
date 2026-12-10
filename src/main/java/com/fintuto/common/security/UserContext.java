@@ -2,20 +2,11 @@ package com.fintuto.common.security;
 
 import com.fintuto.common.enums.SubscriptionPlan;
 import com.fintuto.common.enums.UserRole;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
 /**
- * Contexto del usuario autenticado extraido del JWT (LC-04).
- * Todos los identificadores se exponen como Long.
+ * Contexto inmutable del usuario autenticado extraido del JWT (LC-04).
+ *
+ * <p>Regla transversal: {@code idUsuario} es un entero ({@link Integer}).</p>
  */
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-public class UserContext {
-    private Long idUsuario;
-    private String correo;
-    private UserRole rol;
-    private SubscriptionPlan plan;
+public record UserContext(Integer idUsuario, String correo, UserRole rol, SubscriptionPlan plan) {
 }

@@ -5,21 +5,16 @@ import com.fasterxml.jackson.annotation.JsonValue;
 
 /**
  * Tipo de notificacion del sistema FinTuTo.
+ * Serializa/deserializa por {@code name()} de forma case-insensitive.
  */
 public enum NotificationType {
-    RECORDATORIO("Recordatorio"),
-    ALERTA("Alerta"),
-    SISTEMA("Sistema");
-
-    private final String value;
-
-    NotificationType(String value) {
-        this.value = value;
-    }
+    RECORDATORIO,
+    ALERTA,
+    SISTEMA;
 
     @JsonValue
     public String getValue() {
-        return value;
+        return name();
     }
 
     @JsonCreator
@@ -27,8 +22,9 @@ public enum NotificationType {
         if (value == null) {
             return null;
         }
+        String normalized = value.trim();
         for (NotificationType type : values()) {
-            if (type.value.equalsIgnoreCase(value) || type.name().equalsIgnoreCase(value)) {
+            if (type.name().equalsIgnoreCase(normalized)) {
                 return type;
             }
         }
