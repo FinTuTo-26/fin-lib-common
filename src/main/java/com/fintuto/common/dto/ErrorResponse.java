@@ -1,11 +1,18 @@
 package com.fintuto.common.dto;
 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 import java.time.Instant;
 import java.util.Map;
 
 /**
- * Estructura estandar para respuestas de error.
+ * Estructura estandar para respuestas de error (LC-07/LC-08).
  */
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class ErrorResponse {
 
     private int status;
@@ -15,19 +22,6 @@ public class ErrorResponse {
     private Instant timestamp;
     private Map<String, String> validationErrors;
 
-    public ErrorResponse() {
-    }
-
-    public ErrorResponse(int status, String errorCode, String message, String path,
-                         Instant timestamp, Map<String, String> validationErrors) {
-        this.status = status;
-        this.errorCode = errorCode;
-        this.message = message;
-        this.path = path;
-        this.timestamp = timestamp;
-        this.validationErrors = validationErrors;
-    }
-
     public static ErrorResponse of(int status, String errorCode, String message, String path) {
         return new ErrorResponse(status, errorCode, message, path, Instant.now(), null);
     }
@@ -35,53 +29,5 @@ public class ErrorResponse {
     public static ErrorResponse of(int status, String errorCode, String message, String path,
                                    Map<String, String> validationErrors) {
         return new ErrorResponse(status, errorCode, message, path, Instant.now(), validationErrors);
-    }
-
-    public int getStatus() {
-        return status;
-    }
-
-    public void setStatus(int status) {
-        this.status = status;
-    }
-
-    public String getErrorCode() {
-        return errorCode;
-    }
-
-    public void setErrorCode(String errorCode) {
-        this.errorCode = errorCode;
-    }
-
-    public String getMessage() {
-        return message;
-    }
-
-    public void setMessage(String message) {
-        this.message = message;
-    }
-
-    public String getPath() {
-        return path;
-    }
-
-    public void setPath(String path) {
-        this.path = path;
-    }
-
-    public Instant getTimestamp() {
-        return timestamp;
-    }
-
-    public void setTimestamp(Instant timestamp) {
-        this.timestamp = timestamp;
-    }
-
-    public Map<String, String> getValidationErrors() {
-        return validationErrors;
-    }
-
-    public void setValidationErrors(Map<String, String> validationErrors) {
-        this.validationErrors = validationErrors;
     }
 }

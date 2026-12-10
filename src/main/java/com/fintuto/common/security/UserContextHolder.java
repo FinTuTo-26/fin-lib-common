@@ -3,7 +3,9 @@ package com.fintuto.common.security;
 import com.fintuto.common.exception.UnauthorizedException;
 
 /**
- * Almacen del contexto de usuario autenticado por hilo de ejecucion.
+ * Almacen del contexto de usuario autenticado por hilo de ejecucion (LC-04).
+ * Usa ThreadLocal: quien pueble el contexto es responsable de limpiarlo al final del request
+ * (ver {@link JwtAuthenticationFilter}).
  */
 public final class UserContextHolder {
 
@@ -23,7 +25,7 @@ public final class UserContextHolder {
     public static UserContext getRequired() {
         UserContext context = CONTEXT.get();
         if (context == null) {
-            throw new UnauthorizedException("No hay un usuario autenticado en el contexto.");
+            throw new UnauthorizedException();
         }
         return context;
     }

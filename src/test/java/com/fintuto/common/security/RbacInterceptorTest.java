@@ -26,15 +26,26 @@ class RbacInterceptorTest {
 
     static class TestController {
         @RequireRole({UserRole.ADMINISTRADOR, UserRole.SOPORTE})
-        public void adminOnly() { }
+        public void adminOrSoporte() { }
+
+        @RequireRole(UserRole.ESTUDIANTE)
+        public void soloEstudiante() { }
+
+        @RequireRole(UserRole.PROFESOR)
+        public void soloProfesor() { }
 
         public void open() { }
     }
 
+    @RequireRole(UserRole.ADMINISTRADOR)
+    static class AdminController {
+        public void inherited() { }
+    }
+
     @Test
     void permiteAccesoARolAutorizado() throws Exception {
-        UserContextHolder.set(new UserContext(1, "admin@fintuto.com", UserRole.ADMINISTRADOR, SubscriptionPlan.PREMIUM));
-        HandlerMethod handler = handler("adminOnly");
+        UserContextHolder.set(new UserContext(1L, "admin@fintuto.com", UserRole.ADMINISTRADOR, SubscriptionPlan.PREMIUM));
+        HandlerMethod handler = handler(TestController.class, "adminOrSoporte");
 
         boolean allowed = interceptor.preHandle(new MockHttpServletRequest(), new MockHttpServletResponse(), handler);
 
@@ -42,9 +53,33 @@ class RbacInterceptorTest {
     }
 
     @Test
+    void permiteAccesoCuandoRolEstaEntreMultiplesPermitidos() throws Exception {
+        UserContextHolder.set(new UserContext(2L, "soporte@fintuto.com", UserRole.SOPORTE, SubscriptionPlan.FREE));
+        HandlerMethod handler = handler(TestController.class, "adminOrSoporte");
+
+        assertThat(interceptor.preHandle(new MockHttpServletRequest(), new MockHttpServletResponse(), handler)).isTrue();
+    }
+
+    @Test
+    void permiteAccesoAProfesor() throws Exception {
+        UserContextHolder.set(new UserContext(3L, "prof@fintuto.com", UserRole.PROFESOR, SubscriptionPlan.FREE));
+        HandlerMethod handler = handler(TestController.class, "soloProfesor");
+
+        assertThat(interceptor.preHandle(new MockHttpServletRequest(), new MockHttpServletResponse(), handler)).isTrue();
+    }
+
+    @Test
+    void permiteAccesoAEstudiante() throws Exception {
+        UserContextHolder.set(new UserContext(4L, "est@fintuto.com", UserRole.ESTUDIANTE, SubscriptionPlan.FREE));
+        HandlerMethod handler = handler(TestController.class, "soloEstudiante");
+
+        assertThat(interceptor.preHandle(new MockHttpServletRequest(), new MockHttpServletResponse(), handler)).isTrue();
+    }
+
+    @Test
     void lanzaForbiddenParaRolNoAutorizado() throws Exception {
-        UserContextHolder.set(new UserContext(2, "student@fintuto.com", UserRole.ESTUDIANTE, SubscriptionPlan.FREE));
-        HandlerMethod handler = handler("adminOnly");
+        UserContextHolder.set(new UserContext(2L, "student@fintuto.com", UserRole.ESTUDIANTE, SubscriptionPlan.FREE));
+        HandlerMethod handler = handler(TestController.class, "adminOrSoporte");
 
         assertThatThrownBy(() -> interceptor.preHandle(new MockHttpServletRequest(), new MockHttpServletResponse(), handler))
                 .isInstanceOf(ForbiddenException.class)
@@ -53,7 +88,7 @@ class RbacInterceptorTest {
 
     @Test
     void sinAnotacionPermitePaso() throws Exception {
-        HandlerMethod handler = handler("open");
+        HandlerMethod handler = handler(TestController.class, "open");
 
         boolean allowed = interceptor.preHandle(new MockHttpServletRequest(), new MockHttpServletResponse(), handler);
 
@@ -61,15 +96,23 @@ class RbacInterceptorTest {
     }
 
     @Test
+    void anotacionEnClaseSeAplica() throws Exception {
+        UserContextHolder.set(new UserContext(1L, "admin@fintuto.com", UserRole.ADMINISTRADOR, SubscriptionPlan.PREMIUM));
+        HandlerMethod handler = handler(AdminController.class, "inherited");
+
+        assertThat(interceptor.preHandle(new MockHttpServletRequest(), new MockHttpServletResponse(), handler)).isTrue();
+    }
+
+    @Test
     void sinContextoLanzaUnauthorized() throws Exception {
-        HandlerMethod handler = handler("adminOnly");
+        HandlerMethod handler = handler(TestController.class, "adminOrSoporte");
 
         assertThatThrownBy(() -> interceptor.preHandle(new MockHttpServletRequest(), new MockHttpServletResponse(), handler))
                 .isInstanceOf(UnauthorizedException.class);
     }
 
-    private HandlerMethod handler(String methodName) throws Exception {
-        Method method = TestController.class.getMethod(methodName);
-        return new HandlerMethod(new TestController(), method);
+    private HandlerMethod handler(Class<?> type, String methodName) throws Exception {
+        Method method = type.getMethod(methodName);
+        return new HandlerMethod(type.getDeclaredConstructor().newInstance(), method);
     }
 }

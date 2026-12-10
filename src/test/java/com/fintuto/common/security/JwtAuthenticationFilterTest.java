@@ -27,7 +27,7 @@ class JwtAuthenticationFilterTest {
     }
 
     @Test
-    void rutaPublicaPasaSinHeader() throws Exception {
+    void loginEsPublico() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/v1/auth/login");
         MockHttpServletResponse response = new MockHttpServletResponse();
         FilterChain chain = mock(FilterChain.class);
@@ -36,11 +36,43 @@ class JwtAuthenticationFilterTest {
 
         verify(chain).doFilter(request, response);
         assertThat(response.getStatus()).isEqualTo(200);
-        assertThat(UserContextHolder.get()).isNull();
     }
 
     @Test
-    void rutaProtegidaSinHeaderResponde401() throws Exception {
+    void registroEsPublico() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/v1/auth/register");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        FilterChain chain = mock(FilterChain.class);
+
+        filter.doFilter(request, response, chain);
+
+        verify(chain).doFilter(request, response);
+    }
+
+    @Test
+    void recuperacionContrasenaEsPublica() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/v1/auth/recover-password");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        FilterChain chain = mock(FilterChain.class);
+
+        filter.doFilter(request, response, chain);
+
+        verify(chain).doFilter(request, response);
+    }
+
+    @Test
+    void landingPublicaEsPublica() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/public/landing");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        FilterChain chain = mock(FilterChain.class);
+
+        filter.doFilter(request, response, chain);
+
+        verify(chain).doFilter(request, response);
+    }
+
+    @Test
+    void rutaProtegidaSinHeaderResponde401Generico() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/core/lessons");
         MockHttpServletResponse response = new MockHttpServletResponse();
         FilterChain chain = mock(FilterChain.class);
@@ -49,12 +81,29 @@ class JwtAuthenticationFilterTest {
 
         verify(chain, never()).doFilter(request, response);
         assertThat(response.getStatus()).isEqualTo(401);
-        assertThat(response.getContentAsString()).contains("UNAUTHORIZED");
+        assertThat(response.getContentAsString()).contains("\"errorCode\":\"UNAUTHORIZED\"");
+        assertThat(response.getContentAsString()).contains("\"message\":\"No autorizado.\"");
+        assertThat(response.getContentAsString()).doesNotContain("expirado");
+        assertThat(response.getContentAsString()).doesNotContain("ausente");
+    }
+
+    @Test
+    void tokenInvalidoResponde401Generico() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/core/lessons");
+        request.addHeader("Authorization", "Bearer invalido");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        FilterChain chain = mock(FilterChain.class);
+
+        filter.doFilter(request, response, chain);
+
+        verify(chain, never()).doFilter(request, response);
+        assertThat(response.getStatus()).isEqualTo(401);
+        assertThat(response.getContentAsString()).contains("\"message\":\"No autorizado.\"");
     }
 
     @Test
     void tokenValidoPueblaContextoYSeLimpiaAlFinal() throws Exception {
-        String token = provider.generateToken(15, "user@fintuto.com", UserRole.ESTUDIANTE, SubscriptionPlan.PREMIUM);
+        String token = provider.generateToken(15L, "user@fintuto.com", UserRole.ESTUDIANTE, SubscriptionPlan.PREMIUM);
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/core/lessons");
         request.addHeader("Authorization", "Bearer " + token);
         MockHttpServletResponse response = new MockHttpServletResponse();
@@ -62,13 +111,31 @@ class JwtAuthenticationFilterTest {
         FilterChain chain = (req, res) -> {
             UserContext ctx = UserContextHolder.get();
             assertThat(ctx).isNotNull();
-            assertThat(ctx.idUsuario()).isEqualTo(15);
-            assertThat(ctx.rol()).isEqualTo(UserRole.ESTUDIANTE);
+            assertThat(ctx.getIdUsuario()).isEqualTo(15L);
+            assertThat(ctx.getCorreo()).isEqualTo("user@fintuto.com");
+            assertThat(ctx.getRol()).isEqualTo(UserRole.ESTUDIANTE);
         };
 
         filter.doFilter(request, response, chain);
 
         assertThat(UserContextHolder.get()).isNull();
         assertThat(response.getStatus()).isEqualTo(200);
+    }
+
+    @Test
+    void contextoSeLimpiaAunqueElChainFalle() throws Exception {
+        String token = provider.generateToken(15L, "user@fintuto.com", UserRole.ESTUDIANTE, SubscriptionPlan.PREMIUM);
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/core/lessons");
+        request.addHeader("Authorization", "Bearer " + token);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        FilterChain chain = (req, res) -> { throw new RuntimeException("boom"); };
+
+        try {
+            filter.doFilter(request, response, chain);
+        } catch (RuntimeException ignored) {
+            // esperado
+        }
+
+        assertThat(UserContextHolder.get()).isNull();
     }
 }

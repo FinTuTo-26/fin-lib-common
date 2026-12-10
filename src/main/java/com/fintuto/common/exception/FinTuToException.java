@@ -4,6 +4,7 @@ import org.springframework.http.HttpStatus;
 
 /**
  * Excepcion base de negocio para FinTuTo.
+ * NOTA: usa @Getter/constructores (no @Data) porque no conviene generar equals/hashCode en excepciones.
  */
 public class FinTuToException extends RuntimeException {
 

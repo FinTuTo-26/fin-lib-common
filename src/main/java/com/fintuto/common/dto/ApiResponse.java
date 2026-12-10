@@ -1,12 +1,21 @@
 package com.fintuto.common.dto;
 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 import java.time.Instant;
 
 /**
  * Respuesta estandar exitosa de los microservicios FinTuTo.
+ * NOTA DE ALCANCE: DTO generico (no estrictamente de seguridad). Se conserva para compatibilidad;
+ * no mover/borrar sin confirmacion.
  *
  * @param <T> tipo del payload
  */
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class ApiResponse<T> {
 
     private boolean success;
@@ -14,17 +23,6 @@ public class ApiResponse<T> {
     private T data;
     private Instant timestamp;
     private String traceId;
-
-    public ApiResponse() {
-    }
-
-    public ApiResponse(boolean success, String message, T data, Instant timestamp, String traceId) {
-        this.success = success;
-        this.message = message;
-        this.data = data;
-        this.timestamp = timestamp;
-        this.traceId = traceId;
-    }
 
     public static <T> ApiResponse<T> ok(T data) {
         return new ApiResponse<>(true, "OK", data, Instant.now(), null);
@@ -36,45 +34,5 @@ public class ApiResponse<T> {
 
     public static <T> ApiResponse<T> error(String message) {
         return new ApiResponse<>(false, message, null, Instant.now(), null);
-    }
-
-    public boolean isSuccess() {
-        return success;
-    }
-
-    public void setSuccess(boolean success) {
-        this.success = success;
-    }
-
-    public String getMessage() {
-        return message;
-    }
-
-    public void setMessage(String message) {
-        this.message = message;
-    }
-
-    public T getData() {
-        return data;
-    }
-
-    public void setData(T data) {
-        this.data = data;
-    }
-
-    public Instant getTimestamp() {
-        return timestamp;
-    }
-
-    public void setTimestamp(Instant timestamp) {
-        this.timestamp = timestamp;
-    }
-
-    public String getTraceId() {
-        return traceId;
-    }
-
-    public void setTraceId(String traceId) {
-        this.traceId = traceId;
     }
 }
